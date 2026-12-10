@@ -151,7 +151,11 @@ def five():
 # Select all entries in the collection where both the start_mood and after_mood fall into the negative category and sort the entries by weather.
 @app.route("/six")
 def six():
-
+    results = [] 
+    for record in mongo.db.dataStuff.find().sort("weather",1): 
+        if record["start_mood"] in negative_moods and record["after_mood"] in negative_moods: 
+            results.append(record)
+    return({"results":results, "negative_moods":negative_moods}) #pass results AND the helper array
 
 app.run(debug = True)
 
