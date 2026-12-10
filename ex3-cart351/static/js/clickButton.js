@@ -10,6 +10,9 @@ document.querySelector(".button-to-click").addEventListener("click", async funct
     try {
        document.querySelector("#message").innerHTML = "INSERTING DATA DO NOT CLICK AGAIN"
       let res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Could not insert data (HTTP ${res.status}). Check the Flask terminal for details.`);
+      }
       let resJSON = await res.json();
       console.log(resJSON)
       document.querySelector("#message").innerHTML = "DONE DO NOT CLICK AGAIN"
@@ -17,6 +20,7 @@ document.querySelector(".button-to-click").addEventListener("click", async funct
       return
     
     } catch (err) {
+      document.querySelector("#message").textContent = err.message;
       console.log(err);
     }
  }   

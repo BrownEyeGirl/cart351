@@ -72,8 +72,9 @@ def insertData():
          # insert many works :)
         result = mongo.db.dataStuff.insert_many(data)
         return {"inserted":"success"}
-    except Exception as e:
-        print(e)
+    except Exception:
+        app.logger.exception("Failed to insert data into MongoDB")
+        return {"error": "Could not insert data. Check the Flask terminal for details."}, 500
 
 
 
@@ -97,7 +98,6 @@ def onload():
 
 @app.route("/default")
 def default():
-
     #get all
     results= mongo.db.dataStuff.find()
     #pass results AND the helper array
@@ -106,7 +106,6 @@ def default():
 
 @app.route("/one")
 def one():
-
     #get all and sort by mood
     results= mongo.db.dataStuff.find().sort("after_mood",1)
     #pass results AND the helper array
@@ -114,9 +113,8 @@ def one():
 
 @app.route("/two")
 def two():
-    results= mongo.db.dataStuff.find().sort("weather",1)
-
-    return({"results":results,"events":event_names})
+    results= mongo.db.dataStuff.find().sort("weather",1) #gets all and sorts by weather 
+    return({"results":results,"events":event_names}) # returns the full results and the helper array of event names
 
 '''
 check if there has been something posted to the server to be processed
@@ -127,19 +125,28 @@ check if there has been something posted to the server to be processed
 ** 4: you MAY add helper arrays (declared at the top) as other properties to the returned objects
 **   if you wish. See the  examples for suggested implementation
 '''
+
+
+# Select all entries in the collection where the after_mood is positive
 @app.route("/three")
 def three():
- return({"results":"not yet done"})
+    results = []
+    for record in mongo.db.dataStuff.find().sort("after_mood",1): # go through all database items
+        if record["after_mood"] in positive_moods: #test if in positive moods
+            results.append(record) # add to results 
+    return({"results":results,"positive_moods":positive_moods}) #pass results AND the helper array
 
-
+# Select all entries in the collection & sort each entry by associated event name
 @app.route("/four")
 def four():
  return({"results":"not yet done"})
 
+# Select all entries in the collection that occur on a Monday or a Tuesday and sort them by the event_affect_strength
 @app.route("/five")
 def five():
     return({"results":"not yet done"})
 
+# Select all entries in the collection where both the start_mood and after_mood fall into the negative category and sort the entries by weather.
 @app.route("/six")
 def six():
      return({"results":"not yet done"})
