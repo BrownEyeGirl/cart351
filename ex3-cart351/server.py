@@ -129,8 +129,8 @@ check if there has been something posted to the server to be processed
 
 # Select all entries in the collection where the after_mood is positive
 @app.route("/three")
-def three():
-    results = []
+def three(): 
+    results = [] 
     for record in mongo.db.dataStuff.find().sort("after_mood",1): # go through all database items
         if record["after_mood"] in positive_moods: #test if in positive moods
             results.append(record) # add to results 
