@@ -139,7 +139,8 @@ def three():
 # Select all entries in the collection & sort each entry by associated event name
 @app.route("/four")
 def four():
- return({"results":"not yet done"})
+    results = mongo.db.dataStuff.find().sort("event_name",1) #gets all and sorts by event name
+    return({"results":results,"events":event_names}) # returns the full results and the helper array of event names
 
 # Select all entries in the collection that occur on a Monday or a Tuesday and sort them by the event_affect_strength
 @app.route("/five")
