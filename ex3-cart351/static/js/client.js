@@ -72,6 +72,7 @@ window.onload = function () {
         }
         case "four": {
           console.log("four")
+          displayInCirclularPatternDynamic(resJSON);
           break;
         }
 
@@ -376,7 +377,7 @@ function displayStarPattern(resultObj) {
 
   container.replaceChildren();
   container.style.height = `${size}px`;
-  document.querySelector("#Ex4_title").textContent = "BY AFTER MOOD";
+  document.querySelector("#Ex4_title").textContent = "MONDAY OR TUESDAY";
 
   const star = document.createElement("div");
   Object.assign(star.style, {
@@ -560,4 +561,93 @@ function displayNegativeEmotions(resultObj) {
       point.container.style.transform = ""; // return each dot to its grid position
     }
   });
+}
+
+
+
+
+
+
+
+function displayInCirclularPatternDynamic(resultOBj) {
+  const dataPoints = [];
+  const description = document.querySelector("#Ex4_title");
+  const container = document.querySelector("#childOne");
+
+  let angle = 0;
+  let centerX = window.innerWidth / 2;
+  let centerY = 350;
+  let scalar = 300;
+  let yHeight = Math.cos(angle) * scalar + centerY;
+
+  let resultSet = resultOBj.results;
+  let coloredMoods = {};
+
+  // get the mood names from the records when the response has no mood list
+  let possibleMoods = resultOBj.moods ??
+    [...new Set(resultSet.map((record) => record.after_mood))];
+
+  let possibleColors = [
+    "rgba(255, 0, 157, 0.5)",
+    "rgba(255, 26, 251, 0.5)",
+    "rgba(51, 102, 255, 0.7)",
+    "rgba(51, 245, 255, 0.4)",
+    "rgba(77, 255, 124, 0.6)",
+    "rgba(102, 255, 127, 0.6)",
+    "rgba(189, 255, 128, 0.4)",
+    "rgba(235, 255, 153, 0.3)",
+    "rgba(255, 239, 179, 0.6)",
+    "rgba(255, 217, 204, 0.4)",
+  ];
+
+  for (let i = 0; i < possibleMoods.length; i++) {
+    coloredMoods[possibleMoods[i]] = possibleColors[i % possibleColors.length];
+  }
+
+  document.querySelector("#parent-wrapper").style.background = "rgba(255, 255, 255, 1)";
+  description.textContent = "BY EVENT NAME";
+  description.style.color = "rgba(43, 0, 255, 1)";
+
+  for (let i = 0; i < resultSet.length; i++) {
+    const record = resultSet[i];
+
+    dataPoints.push(
+      new myDataPoint(
+        record.dataId,
+        record.day,
+        record.weather,
+        record.start_mood,
+        record.after_mood,
+        record.after_mood_strength,
+        record.event_affect_strength,
+        record.event_name,
+        coloredMoods[record.after_mood],
+        container,
+        "point_two"
+      )
+    );
+
+    // use event affect strength as the dot's diameter in pixels
+    const point = dataPoints[i];
+    const strength = point.event_affect_strength;
+    if (Number.isFinite(strength) && strength > 0) {
+      point.container.style.width = `${strength}px`;
+      point.container.style.height = `${strength}px`;
+      point.container.style.borderRadius = "50%"; // keep the dot round
+    }
+
+    // draw the dots in the original circle pattern
+    const xPos = Math.sin(angle) * scalar + centerX;
+    const yPos = Math.cos(angle) * scalar + centerY;
+    angle += 0.13;
+
+    if (angle > 2 * Math.PI) {
+      angle = 0;
+      scalar -= 20;
+    }
+
+    point.update(xPos, yPos);
+  }
+
+  container.style.height = `${yHeight}px`;
 }
