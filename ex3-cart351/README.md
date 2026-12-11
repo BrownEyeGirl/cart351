@@ -13,7 +13,7 @@ pip install dotenv
 ### Three: 
 Explanation for each line in the comments <br>
 `results = []` <font color="blue">create an empty array to store the results</font>
-> [!IMPORTANT]  for record in mongo.db.dataStuff.find().sort("after_mood",1): # iterates thru all database items, sorted by after_mood 
+[!IMPORTANT]  for record in mongo.db.dataStuff.find().sort("after_mood",1): # iterates thru all database items, sorted by after_mood 
         if record["after_mood"] in positive_moods: # test if the record's after mood is in the positive moods array
             results.append(record) # if the after_mood is positive, add it to the results 
 return({"results":results,"positive_moods":positive_moods}) # return results array AND the helper array
