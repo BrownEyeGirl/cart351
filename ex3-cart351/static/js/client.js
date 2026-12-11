@@ -67,23 +67,22 @@ window.onload = function () {
          ****/
         case "three": {
           console.log("three")
-          displayStarPattern(resJSON);
+          displayPositiveEmotions(resJSON);
           break;
         }
         case "four": {
           console.log("four")
-          // TODO
           break;
         }
 
         case "five": {
           console.log("five")
+          displayStarPattern(resJSON);
           // TODO
           break;
         }
         case "six": {
-          console.log("six")
-          // TODO
+          displayNegativeEmotions(resJSON);
           break;
         }
         default: {
@@ -363,7 +362,7 @@ window.onload = function () {
 };
 
 
-/*****************DISPLAY IN STAR PATTERN:: <THREE>******************************/
+/*****************DISPLAY IN STAR PATTERN:: <FIVE>******************************/
 function displayStarPattern(resultObj) {
   const resultSet = resultObj.results; // get the array from the server response
   const container = document.querySelector("#childOne");
@@ -416,4 +415,149 @@ function displayStarPattern(resultObj) {
     point.container.classList.add("star-dot");
     point.container.title = `${record.event_name} · ${record.after_mood}`;
   }
+}
+
+
+
+/*****************DISPLAY POSITVIE EMOTIONS :: <THREE> ******************************/
+/***************** DISPLAY POSITIVE EMOTIONS :: <THREE> ******************************/
+function displayPositiveEmotions(resultObj) {
+  const container = document.querySelector("#childOne");
+  const description = document.querySelector("#Ex4_title");
+  const { results, positive_moods } = resultObj;
+  const NUM_COLS = 50;
+  const CELL_SIZE = 20;
+  const colors = [
+    "#fef600ff", "#f5a91bff", "#f800c2ff", "#4dff00ff",
+    "#f6ff00ff", "#ff0051ff", "#ff5e00ff",
+  ];
+
+  document.querySelector("#parent-wrapper").style.background = "rgba(0, 255, 242, 1)";
+  description.textContent = "POSITIVE EMOTIONS";
+  description.style.color = "rgba(255, 157, 0, 1)";
+
+  const grid = document.createElement("div");
+  grid.style.position = "absolute";
+  grid.style.inset = "0";
+  container.replaceChildren(grid);
+  container.style.height = `${(Math.ceil(results.length / NUM_COLS) + 1) * CELL_SIZE}px`;
+
+  const points = results.map((record, i) => {
+    const color = colors[positive_moods.indexOf(record.after_mood)];
+
+    const point = new myDataPoint(
+      record.dataId,
+      record.day,
+      record.weather,
+      record.start_mood,
+      record.after_mood,
+      record.after_mood_strength,
+      record.event_affect_strength,
+      record.event_name,
+      color ?? "#ff6699",
+      grid,
+      "point"
+    );
+
+    const x = (i % NUM_COLS) * CELL_SIZE;
+    const y = (Math.floor(i / NUM_COLS) + 1) * CELL_SIZE;
+    point.update(x, y); // place the dot in the default grid
+    point.container.style.transition = "transform 120ms ease-out";
+    return point;
+  });
+
+  grid.addEventListener("pointermove", (event) => {
+    const bounds = grid.getBoundingClientRect();
+    const mouseX = event.clientX - bounds.left;
+    const mouseY = event.clientY - bounds.top;
+
+    for (const point of points) {
+      const dx = mouseX - (point.x + 7.5); // point from the dot toward the mouse
+      const dy = mouseY - (point.y + 7.5);
+      const distance = Math.hypot(dx, dy);
+      const pull = Math.min(distance, Math.max(0, 1 - distance / 65) * 35); // stop at the mouse
+      const angle = Math.atan2(dy, dx);
+
+      point.container.style.transform =
+        `translate(${Math.cos(angle) * pull}px, ${Math.sin(angle) * pull}px)`;
+    }
+  });
+
+  grid.addEventListener("pointerleave", () => {
+    for (const point of points) {
+      point.container.style.transform = ""; // return each dot to its grid position
+    }
+  });
+}
+
+
+
+/*****************DISPLAY NEGATIVE EMPOTIONS :: <SIX> ******************************/
+function displayNegativeEmotions(resultObj) {
+  const container = document.querySelector("#childOne");
+  const description = document.querySelector("#Ex4_title");
+  const { results, negative_moods } = resultObj;
+  const NUM_COLS = 50;
+  const CELL_SIZE = 20;
+  const colors = [
+    "#2563eb", "#b91c1c", "#64748b", "#0d9488",
+    "#d97706", "#7c3aed", "#881337",
+  ];
+
+  document.querySelector("#parent-wrapper").style.background = "rgba(255,0,0,.4)";
+  description.textContent = "NEGATIVE EMOTIONS";
+  description.style.color = "rgb(255, 0, 85)";
+
+  const grid = document.createElement("div");
+  grid.style.position = "absolute";
+  grid.style.inset = "0";
+  container.replaceChildren(grid);
+  container.style.height = `${(Math.ceil(results.length / NUM_COLS) + 1) * CELL_SIZE}px`;
+
+  const points = results.map((record, i) => {
+    const color = colors[negative_moods.indexOf(record.after_mood)];
+
+    const point = new myDataPoint(
+      record.dataId,
+      record.day,
+      record.weather,
+      record.start_mood,
+      record.after_mood,
+      record.after_mood_strength,
+      record.event_affect_strength,
+      record.event_name,
+      color ?? "#ff6699",
+      grid,
+      "point"
+    );
+
+    const x = (i % NUM_COLS) * CELL_SIZE;
+    const y = (Math.floor(i / NUM_COLS) + 1) * CELL_SIZE;
+    point.update(x, y); // place the dot in the default grid
+    point.container.style.transition = "transform 120ms ease-out";
+    return point;
+  });
+
+  grid.addEventListener("pointermove", (event) => {
+    const bounds = grid.getBoundingClientRect();
+    const mouseX = event.clientX - bounds.left;
+    const mouseY = event.clientY - bounds.top;
+
+    for (const point of points) {
+      const dx = point.x + 7.5 - mouseX; // measure from the dot's center
+      const dy = point.y + 7.5 - mouseY;
+      const distance = Math.hypot(dx, dy);
+      const push = Math.max(0, 1 - distance / 65) * 35; // push nearby dots farther
+      const angle = Math.atan2(dy, dx);
+
+      point.container.style.transform =
+        `translate(${Math.cos(angle) * push}px, ${Math.sin(angle) * push}px)`;
+    }
+  });
+
+  grid.addEventListener("pointerleave", () => {
+    for (const point of points) {
+      point.container.style.transform = ""; // return each dot to its grid position
+    }
+  });
 }
