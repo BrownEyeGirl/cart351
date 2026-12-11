@@ -421,7 +421,6 @@ function displayStarPattern(resultObj) {
 
 
 /*****************DISPLAY POSITVIE EMOTIONS :: <THREE> ******************************/
-/***************** DISPLAY POSITIVE EMOTIONS :: <THREE> ******************************/
 function displayPositiveEmotions(resultObj) {
   const container = document.querySelector("#childOne");
   const description = document.querySelector("#Ex4_title");
