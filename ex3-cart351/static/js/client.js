@@ -67,7 +67,7 @@ window.onload = function () {
          ****/
         case "three": {
           console.log("three")
-          // TODO
+          displayStarPattern(resJSON);
           break;
         }
         case "four": {
@@ -361,3 +361,59 @@ window.onload = function () {
 
   /***********************************************/
 };
+
+
+/*****************DISPLAY IN STAR PATTERN:: <THREE>******************************/
+function displayStarPattern(resultObj) {
+  const resultSet = resultObj.results; // get the array from the server response
+  const container = document.querySelector("#childOne");
+  const width = container.parentElement.clientWidth - container.offsetLeft;
+  const size = Math.min(width, 600);
+  const left = (width - size) / 2;
+  const corners = [
+    [50, 4], [61, 34], [94, 36], [69, 57], [77, 87],
+    [50, 70], [23, 87], [31, 57], [6, 36], [39, 34],
+  ];
+
+  container.replaceChildren();
+  container.style.height = `${size}px`;
+  document.querySelector("#Ex4_title").textContent = "BY AFTER MOOD";
+
+  const star = document.createElement("div");
+  Object.assign(star.style, {
+    position: "absolute",
+    top: "0",
+    left: `${left}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    background: "#173a91",
+    clipPath: `polygon(${corners.map(([x, y]) => `${x}% ${y}%`).join(", ")})`,
+  });
+  container.appendChild(star);
+
+  for (let i = 0; i < resultSet.length; i++) {
+    const record = resultSet[i];
+    const [x, y] = corners[i % corners.length]; // cycle through the star corners
+    const spread = Math.sqrt((i + 0.5) / resultSet.length); // spread dots from the center outward
+
+    const point = new myDataPoint(
+      record.dataId,
+      record.day,
+      record.weather,
+      record.start_mood,
+      record.after_mood,
+      record.after_mood_strength,
+      record.event_affect_strength,
+      record.event_name,
+      "#c2d4ff",
+      container,
+      "point_two"
+    );
+
+    const xPos = left + size * (50 + (x - 50) * spread) / 100;
+    const yPos = size * (50 + (y - 50) * spread) / 100;
+    point.update(xPos - 5, yPos - 5); // center the 10px dot on its position
+    point.container.classList.add("star-dot");
+    point.container.title = `${record.event_name} · ${record.after_mood}`;
+  }
+}
