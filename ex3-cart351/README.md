@@ -11,8 +11,9 @@ pip install dotenv
 
 ## How Queries Work 
 ### Three: 
-Explanation for each line in the comments 
+Explanation for each line in the comments <br>
 `results = []` <font color="blue">create an empty array to store the results</font>
+({\color{#0066cc}Blue\space text}\)
     for record in mongo.db.dataStuff.find().sort("after_mood",1): # iterates thru all database items, sorted by after_mood 
         if record["after_mood"] in positive_moods: # test if the record's after mood is in the positive moods array
             results.append(record) # if the after_mood is positive, add it to the results 
