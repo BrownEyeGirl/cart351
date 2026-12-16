@@ -1,6 +1,5 @@
 # CART 351
-## Feedback Project 1
-
+## Feedback Project 2
 
 ***Journal***, **By: Nat** <br>
 The Journal analyzes the users activity of writing in the journal, logging behavioural linguistic data in the database. It logs how long someone wrote for, logs key strokes, nouns, emotional words, and an overall analysis of the journal entry. I still think this is a very creative use of APIs; using Spacy API to detect word tone and NLP Analysis. I love the concept and the implementation with the database, everything seems to work smoothly. The UI could be more dynamic, textural, animated, or colourful. Adding handwritten fonts, writing sounds, or paper texture could elevate what is already an amazing project. 
